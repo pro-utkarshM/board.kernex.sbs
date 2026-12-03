@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>board. · Utkarsh Maurya</title>
+<script>try{var h=localStorage.hue;if(h)document.documentElement.style.setProperty("--hue",h)}catch(e){}</script>
+<style>
+@font-face{font-family:Hand;src:url(hand.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Apple;src:url(apple.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Reenie;src:url(reenie.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Pen;src:url(nycd.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Aurore;src:url(aurore.woff2) format("woff2");font-display:swap}
+:root{--hue:250;--pen:#1b3b9e;--hl:rgba(122,160,226,.55);--dot:#2b6fe0;--pen-pale:#c3d4f6;
+  /* the dial tints the background: the desk dark, the paper light, same hue */
+  --desk:oklch(.22 .05 var(--hue));--swatch:oklch(.62 .15 var(--hue));--paper:oklch(.94 .035 var(--hue));--ink:#1d1b18;--hand:Hand,"Comic Sans MS",cursive;
+  /* page height fills the screen; --pw drives every size inside a page */
+  --ph:min(calc(100svh - 64px),calc((100vw - 24px)/.72));--pw:calc(var(--ph)*.72)}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--desk);transition:background-color .2s;color:#ece6d8;font-family:var(--hand);overflow:hidden;display:flex;flex-direction:column}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 24px;font-size:20px;letter-spacing:.04em;height:52px}
+header a{color:inherit;text-decoration:none;opacity:.8}header a:hover{opacity:1}
+.strip{flex:1;display:flex;align-items:center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#4a4640 transparent;padding:0}
+.roll{position:relative;height:var(--ph);flex:none;background:var(--paper);box-shadow:0 14px 30px rgba(0,0,0,.5);margin:0 12px}
+/* one long sheet of paper, no pages: each block overlaps the last so collages run into each other */
+.roll{color:var(--ink)}
+.blk{position:absolute;top:0;height:100%}
+.hw{position:absolute;top:3%;height:94%;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.roll::after{content:"";position:absolute;inset:0;z-index:9999;pointer-events:none;opacity:.35;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* photos: a little crooked, some printed with white borders, some taped down */
+figure{position:absolute;margin:0;cursor:zoom-in;transform:rotate(var(--r,0deg));box-shadow:0 1px 3px rgba(0,0,0,.22)}
+figure img{width:100%;height:100%;object-fit:cover;display:block;filter:contrast(1.05) saturate(.88) sepia(.05)}
+figure.print{background:#fbfaf5;padding:calc(var(--pw)*.011) calc(var(--pw)*.011) calc(var(--pw)*.03);box-shadow:0 2px 5px rgba(0,0,0,.28)}
+figure.blackf{background:#141414;padding:calc(var(--pw)*.014) calc(var(--pw)*.014) calc(var(--pw)*.036);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.sheet{position:absolute;z-index:0;transform:rotate(var(--r));box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.sheet.black{background:#161616}.sheet.grey{background:#d9dde0}
+figure.bw img{filter:grayscale(1) contrast(1.15) brightness(1.03)}
+figure.tape::before{content:"";position:absolute;z-index:6;left:50%;top:calc(var(--pw)*-.018);width:38%;height:calc(var(--pw)*.045);transform:translateX(-50%) rotate(var(--tr));background:rgba(205,210,214,.82);box-shadow:0 1px 1px rgba(0,0,0,.12);
+  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,16% 8%,20% 0,80% 0,84% 9%,88% 0,92% 10%,96% 0,100% 8%,100% 92%,96% 100%,92% 90%,88% 100%,84% 92%,80% 100%,20% 100%,16% 90%,12% 100%,8% 92%,4% 100%,0 90%)}
+figure.hero{inset:0;transform:none;box-shadow:none;cursor:zoom-in}
+figure.hero img{mix-blend-mode:normal;filter:contrast(1.05) saturate(.85)}
+figure.hero.bw img{filter:grayscale(1) contrast(1.2) brightness(.8)}
+.doodle{position:absolute;pointer-events:none;fill:none;stroke:var(--pen);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;z-index:7}
+.doodle.ring{inset:-12% -14%;width:128%;height:124%}
+.doodle.star{width:calc(var(--pw)*.09);right:8%;top:-4%;transform:rotate(12deg)}
+.coffee{position:absolute;width:calc(var(--pw)*.26);aspect-ratio:1;border-radius:50%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle,transparent 60%,rgba(120,80,40,.13) 63%,rgba(120,80,40,.05) 68%,transparent 71%)}
+/* notes, one hand per occasion */
+.n-hl{position:absolute;z-index:8;font:calc(var(--pw)*.062)/1.25 Aurore,cursive;color:var(--pen);transform:rotate(-1.5deg)}
+.n-hl span{display:table;background:var(--hl);padding:.05em .3em 0;margin-bottom:.12em}
+.n-hl .dot{position:absolute;width:calc(var(--pw)*.026);aspect-ratio:1;border-radius:50%;background:var(--dot)}
+.n-hl .dot.a{left:-.35em;top:-.2em}.n-hl .dot.b{right:-.2em;bottom:-.3em}
+.n-paper{position:absolute;z-index:8;padding:1.2em 1em .9em 1.3em;font:calc(var(--pw)*.045)/1.32 Reenie,cursive;color:#222;transform:rotate(var(--r));
+  background:repeating-linear-gradient(#fbfaf4 0 calc(1.32em - 1px),#c9d4e6 calc(1.32em - 1px) 1.32em) 0 .9em/100% 100% no-repeat,#fbfaf4;
+  box-shadow:0 3px 8px rgba(0,0,0,.25);clip-path:polygon(0 3%,5% 0,10% 2%,16% 0,22% 2.5%,30% .5%,38% 2%,46% 0,55% 2%,63% .5%,71% 2.5%,80% 0,88% 2%,94% .5%,100% 2%,100% 100%,0 100%)}
+.n-paper .no{position:absolute;top:.4em;right:.8em;font-size:.6em;opacity:.5}
+.n-paper::before{content:"";position:absolute;left:30%;top:-.2em;width:40%;height:1.1em;background:var(--tape);transform:rotate(-3deg)}
+.n-over{position:absolute;z-index:5;left:7%;right:6%;top:8%;font:calc(var(--pw)*.058)/1.5 Pen,cursive;color:var(--pen-pale);text-shadow:0 0 2px rgba(0,0,30,.45);transform:rotate(-3deg)}
+.n-over.low{top:auto;bottom:9%}
+.n-letter{position:absolute;z-index:5;left:8%;right:7%;bottom:9%;font:calc(var(--pw)*.04)/1.7 Apple,cursive;color:#f3f3f1;text-shadow:0 0 3px rgba(0,0,0,.6);transform:rotate(-1.5deg)}
+.hand{font-family:var(--hand);text-transform:lowercase;line-height:1.05}
+.unused{position:absolute;margin:0;font-size:calc(var(--pw)*.072);transform:rotate(-2deg);display:flex;flex-direction:column;justify-content:center}
+.note .no{font-size:.55em;opacity:.55;margin-bottom:.2em}
+.note small{display:block;font-size:.55em;margin-top:.6em;text-decoration:underline;text-underline-offset:.2em}
+.tiny{font:600 calc(var(--pw)*.017)/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.intro{position:absolute;inset:12% 10%;display:flex;flex-direction:column;justify-content:center}
+.mast{font-size:calc(var(--pw)*.24);line-height:.9;border:3px solid var(--ink);padding:.08em .22em 0;align-self:flex-start;transform:rotate(-3deg)}
+.big{font-size:calc(var(--pw)*.064);margin:.6em 0}
+.toc ol{list-style:none;padding:0;margin:1em 0 0;font-size:calc(var(--pw)*.052)}
+.toc li{display:flex;gap:.6em;padding:.25em 0;border-bottom:1px solid rgba(0,0,0,.18)}
+.toc li span{opacity:.5}
+dialog{padding:0;border:0;background:transparent}
+dialog::backdrop{background:rgba(0,0,0,.9)}
+dialog img{display:block;max-width:92vw;max-height:92vh;object-fit:contain;cursor:zoom-out}
+.src{display:block;font:500 calc(var(--pw)*.017)/1.4 "Helvetica Neue",Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-top:.8em;text-shadow:none}
+.n-hl .src{background:none;padding:0;color:var(--pen)}
+/* phones: one page per screen, a little taller than print so photos get the height */
+@media (max-width:720px){
+  :root{--pw:calc(100vw - 40px);--ph:min(calc(100svh - 72px),calc(var(--pw)/.6))}
+  .strip{padding:0 20px}
+  header{padding:12px 16px;font-size:17px}
+}
+:root{--tape:oklch(.87 .11 calc(var(--hue) + 180) / .94)} /* tape is the complement of the background hue: blue paper, yellow tape */
+.card{position:absolute;top:24%;width:calc(var(--ph)*.56);padding:calc(var(--ph)*.04) calc(var(--ph)*.035);background:#fbfaf4;transform:rotate(-2deg);box-shadow:0 3px 10px rgba(0,0,0,.25);z-index:5;--pw:calc(var(--ph)*.58)}
+.card::before{content:"";position:absolute;left:35%;top:-.9em;width:30%;height:1.8em;background:var(--tape);transform:rotate(3deg)}
+.card .mast{font-size:calc(var(--pw)*.2)}.card .big{font-size:calc(var(--pw)*.044);line-height:1.25;margin:.7em 0 .9em}.card .star{right:-4%;top:-10%}
+.lbl{transition:background-color .2s;position:absolute;z-index:900;font:calc(var(--pw)*.062)/1 var(--hand);color:#2a2620;background:var(--tape);padding:.35em .8em .25em;white-space:nowrap;transform:rotate(var(--r));box-shadow:0 1px 2px rgba(0,0,0,.18);
+  clip-path:polygon(0 10%,3% 0,6% 12%,9% 0,91% 0,94% 10%,97% 0,100% 12%,100% 88%,97% 100%,94% 90%,91% 100%,9% 100%,6% 88%,3% 100%,0 90%)}
+/* colour dial, same as kernex.sbs: a ring of every hue, the current colour in the middle; turns the background */
+.dial{position:relative;flex:none;width:30px;height:30px;border-radius:50%;cursor:grab;touch-action:none;
+  background:conic-gradient(in oklch longer hue,oklch(.65 .17 0),oklch(.65 .17 0))}
+.dial:active{cursor:grabbing}
+.dial::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--swatch);border:3px solid var(--desk)}
+.dial .knob{position:absolute;inset:0;transform:rotate(calc(var(--hue)*1deg));pointer-events:none}
+.dial .knob::after{content:"";position:absolute;top:0;left:50%;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:var(--desk);box-shadow:0 0 0 1.5px #ece6d8}
+.dial:focus-visible{outline:2px solid var(--swatch);outline-offset:3px}
+.right{display:flex;align-items:center;gap:16px}
+.more{font-size:calc(var(--pw)*.045);margin-top:1.4em}.more a{color:inherit}
+</style>
+</head>
+<body>
+<header><a href="https://cv.kernex.sbs">&larr; cv</a><span class="right"><span>board.</span><span class="dial" id="dial" role="slider" tabindex="0" title="background colour" aria-label="Background colour" aria-valuemin="0" aria-valuemax="359"><span class="knob"></span></span></span></header>
+<main class="strip" id="strip" tabindex="0" aria-label="photo board, scrolls sideways"><div class="roll">
+{{BOOK}}
+</div></main>
+<dialog id="lb"><img alt=""></dialog>
+<script>
+(()=>{
+  const strip=document.getElementById('strip');
+  // a plain mouse wheel scrolls sideways; trackpads already send deltaX
+  strip.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.preventDefault();strip.scrollLeft+=e.deltaY}},{passive:false});
+  const smooth=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+  addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();strip.scrollBy({left:d*strip.clientWidth*.7,behavior:smooth})}});
+  // colour dial: drag round the ring or use the arrow keys while it has focus; 0 is at the top, clockwise
+  const dial=document.getElementById('dial'),root=document.documentElement;
+  const set=h=>{h=((Math.round(h)%360)+360)%360;root.style.setProperty('--hue',h);dial.setAttribute('aria-valuenow',h);dial.setAttribute('aria-valuetext','hue '+h+'°');try{localStorage.hue=h}catch(e){}};
+  const hue=()=>+getComputedStyle(root).getPropertyValue('--hue');
+  dial.setAttribute('aria-valuenow',hue());
+  const drag=e=>{if(e.type==='pointerdown')dial.setPointerCapture(e.pointerId);else if(!dial.hasPointerCapture(e.pointerId))return;
+    const r=dial.getBoundingClientRect();set(Math.atan2(e.clientX-r.left-r.width/2,r.top+r.height/2-e.clientY)*180/Math.PI)};
+  dial.addEventListener('pointerdown',drag);dial.addEventListener('pointermove',drag);
+  dial.addEventListener('keydown',e=>{const d={ArrowRight:10,ArrowUp:10,ArrowLeft:-10,ArrowDown:-10}[e.key];if(d){e.preventDefault();e.stopPropagation();set(hue()+d)}});
+  // tap a photo to see it whole
+  const lb=document.getElementById('lb'),big=lb.querySelector('img');
+  strip.addEventListener('click',e=>{const f=e.target.closest('figure');if(f){big.src=f.querySelector('img').src;lb.showModal()}});
+  lb.addEventListener('click',()=>lb.close());
+})();
+</script>
+</body>
+</html>
